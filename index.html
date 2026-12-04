@@ -318,6 +318,56 @@ td .t{font-weight:600}
 .lb-close:hover{background:rgba(255,255,255,.28)}
 @media (max-width:760px){.pbar{margin:0 0 12px}.pbar .mlogo{display:flex;font-size:17px}.tabbar{grid-template-columns:repeat(4,1fr)}}
 @media (prefers-reduced-motion:no-preference){.chip,.btn,.nav{transition:background .15s,border-color .15s,color .15s}}
+/* ---------- Motion (มาตรฐานเจ้าของ 2026-12-04) — เปลี่ยนแค่การเคลื่อนไหวและความสูงช่อง ไม่เปลี่ยนสี/ธีม ----------
+   แคปซูลไฮไลต์ (.gpill) สร้างโดยสคริปต์ Motion ท้ายไฟล์: วางใต้ตัวที่ถูกเลือก แล้วไหลไปตัวใหม่ */
+.tabs.glide,.chips.glide{position:relative}
+.gpill{position:absolute;left:0;top:0;pointer-events:none;border-radius:10px;background:var(--lilac-soft)}
+.glide>.nav,.glide>.tab,.glide>.chip{position:relative}
+.gp-tab{border-radius:2px;background:var(--lilac-btn)}
+.gp-chip{border-radius:99px;background:var(--lilac-btn)}
+.glide>.nav.on,.glide>.nav.on:hover{background:transparent}
+.glide>.tab.on{border-bottom-color:transparent}
+/* ชิป: พื้นขาว+เส้นขอบย้ายไปอยู่ชั้นล่างสุด แคปซูลจึงไหลทับพื้นชิปอื่นได้ แต่อยู่ใต้ตัวอักษร */
+.chips.glide{isolation:isolate}
+.chips.glide>.chip,.chips.glide>.chip:hover{background:transparent;border-color:transparent}
+.chips.glide>.chip::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;border:1px solid var(--line);background:var(--card)}
+.chips.glide>.chip:hover::before{border-color:var(--lilac-line)}
+.chips.glide>.chip.on::before{opacity:0}
+/* ของในแถวเดียวกันสูงเท่ากัน: คอม 40px มือถือ 44px; ป้ายชื่อช่องอยู่บรรทัดเดียว */
+input[type=text],input[type=search],input[type=password],input[type=url],select{height:40px;padding-top:0;padding-bottom:0}
+.chips.glide>.chip{height:40px;display:inline-flex;align-items:center}
+.top .btn:not(.sm),.toolbar .btn,.ask-acts .btn,.modal-actions .btn{height:40px}
+label.f{white-space:nowrap}
+label.f:not([style]){display:block}
+label.f:not([style])>input,label.f:not([style])>select,label.f:not([style])>textarea{display:block;width:100%;margin-top:4px}
+label.f:not([style])>span[style]{margin-top:4px}
+label.f>span>.btn{height:40px}
+@media (max-width:760px){
+  input[type=text],input[type=search],input[type=password],input[type=url],select,.chips.glide>.chip,label.f>span>.btn,.top .btn:not(.sm),.toolbar .btn,.ask-acts .btn,.modal-actions .btn{height:44px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .gpill.go{transition:transform .9s cubic-bezier(.16,1,.3,1),width .9s cubic-bezier(.16,1,.3,1),height .9s cubic-bezier(.16,1,.3,1);will-change:transform}
+  .glide>.nav{transition:color .6s ease,background-color .15s}
+  .glide>.tab,.glide>.chip{transition:color .6s ease}
+  .chips.glide>.chip::before{transition:opacity .6s ease,border-color .15s}
+  .glide>.tab .num{transition:background-color .6s ease,border-color .6s ease,color .6s ease}
+  /* การ์ดเข้าหน้า: ลอยขึ้น + จางเข้า ทีละใบ */
+  @keyframes mo-rise{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+  .mo-rv{animation:mo-rise .8s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--mo-i,0)*55ms);will-change:opacity,transform}
+  /* ของที่โผล่ใหม่ (ข้อความแชต, คำถามใหม่, การ์ดที่กลับมาตอนค้นหา) จางเข้า */
+  @keyframes mo-in{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
+  .mo-in,.msg.thinking{animation:mo-in .6s cubic-bezier(.22,1,.36,1) both}
+  /* ป๊อปอัป: พื้นหลังจางเข้า + กล่องลอยขึ้นเล็กน้อย */
+  @keyframes mo-fade{from{opacity:0}to{opacity:1}}
+  @keyframes mo-up{from{opacity:0;transform:translate3d(0,18px,0) scale(.985)}to{opacity:1;transform:none}}
+  .modal:not([hidden]){animation:mo-fade .28s ease both}
+  .modal:not([hidden]) .modal-card{animation:mo-up .5s cubic-bezier(.22,1,.36,1) both}
+  .lightbox{animation:mo-fade .25s ease both}
+  @keyframes mo-drop{from{opacity:0;transform:translate3d(0,-6px,0) scale(.98)}to{opacity:1;transform:none}}
+  .acct-menu:not([hidden]){animation:mo-drop .35s cubic-bezier(.22,1,.36,1) both;transform-origin:top right}
+  @keyframes mo-toast{from{opacity:0;transform:translate3d(-50%,16px,0)}to{opacity:1;transform:translate3d(-50%,0,0)}}
+  .toast:not([hidden]){animation:mo-toast .55s cubic-bezier(.22,1,.36,1) both}
+}
 </style>
 </head>
 <body>
@@ -627,7 +677,7 @@ function translateVisible() {
     call('translateTitles', S.token, kind, ids).then(map => {
       let changed = false;
       list.forEach(x => { const th = map[idOf(x)]; if (th) { x.titleTh = th; changed = true; } });
-      if (changed) renderPage();
+      if (changed) MO.later();
     }).catch(() => {});
   };
   ask('news', news, x => x.id);
@@ -1477,6 +1527,173 @@ function openModal(html) {
 function closeModal() { document.getElementById('modal').hidden = true; }
 document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// ---------- Motion (มาตรฐานเจ้าของ 2026-12-04) ----------
+// เปลี่ยนแค่ "วิธีที่ของปรากฏ" ไม่เปลี่ยนข้อมูลหรือการทำงาน
+//  - แคปซูลไฮไลต์ไหลจากตัวเดิมไปตัวใหม่ (เมนูซ้าย, แถบล่างมือถือ, แท็บ, ชิปกรอง) จำตำแหน่งเดิมไว้ต่อกลุ่ม เพราะหน้าถูกวาดใหม่ทั้งหน้า
+//  - การ์ดลอยขึ้นทีละใบเฉพาะตอนผู้ใช้เปลี่ยนหน้า/แท็บ/ตัวกรอง ไม่เล่นตอนบันทึกหรือโหลดเบื้องหลัง
+//  - ของที่ถูกดันเพราะอีกส่วนเปลี่ยนขนาด ไหลไปตำแหน่งใหม่ (FLIP) ของใหม่จางเข้า
+//  - ปิดทั้งหมดเมื่อผู้ใช้ตั้งค่าลดการเคลื่อนไหว
+const MO = (() => {
+  const mq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const off = () => !mq || mq.matches;
+  const EASE = 'cubic-bezier(.16,1,.3,1)';
+  let want = Date.now(), until = 0, cleanT = 0, laterT = 0, lastView = '';
+  const shown = el => !!(el && (el.offsetWidth || el.offsetHeight));
+  const busyFor = ms => { until = Math.max(until, Date.now() + ms); };
+
+  // ---- แคปซูลไหล ----
+  const mem = {};
+  function groups() {
+    const out = [], page = document.getElementById('page');
+    const side = document.querySelector('.side'), bar = document.querySelector('.tabbar');
+    if (side) out.push({ box: side, key: 'side', kind: 'nav', items: [...side.querySelectorAll(':scope > .nav')] });
+    if (bar) out.push({ box: bar, key: 'tabbar', kind: 'nav', items: [...bar.querySelectorAll(':scope > .nav')] });
+    if (page) {
+      page.querySelectorAll('.tabs').forEach((box, i) => out.push({ box, key: S.page + '|tabs|' + i, kind: 'tab', items: [...box.querySelectorAll(':scope > .tab')] }));
+      page.querySelectorAll('.chips').forEach(box => {
+        const items = [...box.querySelectorAll(':scope > .chip')];
+        if (!items.some(b => b.classList.contains('on'))) return;           // ชิปคำถามแนะนำ ฯลฯ ไม่มีตัวที่ถูกเลือก
+        const d = items[0].dataset;
+        out.push({ box, key: S.page + '|chips|' + (d.fk || d.bk || Object.keys(d).join(',')), kind: 'chip', items });
+      });
+    }
+    return out;
+  }
+  const rectOf = (g, on) => g.kind === 'tab'
+    ? { x: on.offsetLeft, y: on.offsetTop + on.offsetHeight - 3, w: on.offsetWidth, h: 3 }
+    : { x: on.offsetLeft, y: on.offsetTop, w: on.offsetWidth, h: on.offsetHeight };
+  const place = (p, r) => { p.style.width = r.w + 'px'; p.style.height = r.h + 'px'; p.style.transform = `translate3d(${r.x}px,${r.y}px,0)`; };
+  const same = (a, b) => a && b && Math.abs(a.x - b.x) < .5 && Math.abs(a.y - b.y) < .5 && Math.abs(a.w - b.w) < .5 && Math.abs(a.h - b.h) < .5;
+  function glide(snap) {
+    for (const g of groups()) {
+      let pill = g.box.querySelector(':scope > .gpill'), fresh = false;
+      if (!pill) {
+        pill = document.createElement('span'); pill.className = 'gpill gp-' + g.kind; pill.setAttribute('aria-hidden', 'true');
+        g.box.prepend(pill); g.box.classList.add('glide'); fresh = true;
+      }
+      const on = g.items.find(b => b.classList.contains('on'));
+      if (!on) { pill.style.opacity = '0'; mem[g.key] = null; continue; }
+      if (!shown(g.box) || !shown(on)) continue;                          // ซ่อนอยู่ (เมนูซ้ายบนมือถือ ฯลฯ) จำตำแหน่งเดิมไว้
+      const to = rectOf(g, on); to.id = g.items.indexOf(on);
+      const from = mem[g.key];
+      pill.style.opacity = '';
+      if (!snap && from && from.id !== to.id && !off()) {
+        if (fresh) { place(pill, from); void pill.offsetWidth; }            // วาดใหม่ทั้งหน้า: เริ่มที่ตำแหน่งเดิมก่อน…
+        pill.classList.add('go'); place(pill, to); busyFor(950);            // …แล้วไหลไปตัวใหม่
+      } else if (fresh || snap || !same(from, to)) { pill.classList.remove('go'); place(pill, to); }
+      mem[g.key] = to;
+    }
+  }
+  window.addEventListener('resize', () => glide(true));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => glide(true));
+
+  // ---- การ์ดเข้าหน้า + ตัวเลขนับขึ้น ----
+  const BLOCKS = '.hero,.rep-head,.card,.bcard,.cand,.tbl,.mcard,.empty,.qa';
+  function play(page) {
+    const els = [];
+    page.querySelectorAll(BLOCKS).forEach(el => { if (els.length < 30 && shown(el) && !els.some(p => p.contains(el))) els.push(el); });
+    els.forEach((el, i) => { el.style.setProperty('--mo-i', Math.min(i, 10)); el.classList.add('mo-rv'); });
+    page.querySelectorAll('.hero .v').forEach(countUp);
+    busyFor(2400); clearTimeout(cleanT);
+    cleanT = setTimeout(() => document.querySelectorAll('.mo-rv').forEach(el => { el.classList.remove('mo-rv'); el.style.removeProperty('--mo-i'); }), 2400);
+  }
+  function countUp(el) {
+    const t = el.firstChild; if (!t || t.nodeType !== 3) return;
+    const final = t.nodeValue, m = final.match(/\d[\d,]*/); if (!m) return;
+    const v = Number(m[0].replace(/,/g, '')); if (!(v > 1)) return;
+    const t0 = performance.now() + 150, dur = 1100;
+    const tick = now => {
+      if (!t.isConnected) return;
+      const p = Math.min(1, (now - t0) / dur), n = p <= 0 ? 0 : Math.round(v * (1 - Math.pow(1 - p, 4)));
+      t.nodeValue = p >= 1 ? final : final.replace(m[0], n.toLocaleString('en-US'));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    t.nodeValue = final.replace(m[0], '0'); requestAnimationFrame(tick);
+    setTimeout(() => { if (t.isConnected) t.nodeValue = final; }, 1400);   // แท็บอยู่เบื้องหลังเฟรมอาจหยุด ค่าจริงยังลงเสมอ
+  }
+
+  // ---- ห้ามกระโดด: FLIP ----
+  function flip(el, dx, dy) {
+    el.style.transition = 'none'; el.style.transform = `translate3d(${dx}px,${dy}px,0)`; void el.offsetWidth;
+    el.style.transition = `transform .9s ${EASE}`; el.style.transform = '';
+    clearTimeout(el._moT); el._moT = setTimeout(() => { el.style.transition = ''; }, 950); busyFor(950);
+  }
+  function fadeIn(el) { el.classList.add('mo-in'); setTimeout(() => el.classList.remove('mo-in'), 700); }
+  // วาดหน้าใหม่ในหน้าเดิม (พิมพ์ค้นหา, ลบ/เพิ่มรายการ, คำแปลหัวข่าวมาถึง): จับคู่การ์ดเดิมกับใหม่ด้วยรหัส แล้วไหลไปที่ใหม่
+  const KEYED = '.hero,.rep-head,.card,.bcard,.cand,.tbl,.mcard,.empty,.qa,.msg';
+  function keyOf(el) {
+    const k = el.querySelector('[data-candno],[data-qadel],[data-editev],[data-report],[data-askabout],[data-editsrc]');
+    return el.className.split(' ')[0] + '|' + (k ? JSON.stringify(k.dataset) : (el.querySelector('h1,h2,h3,b,p') || el).textContent.trim().slice(0, 80));
+  }
+  function snapshot(page) {
+    const m = new Map();
+    page.querySelectorAll(KEYED).forEach(el => {
+      if (m.size > 150) return; const r = el.getBoundingClientRect(); if (!r.height) return;
+      let k = keyOf(el); while (m.has(k)) k += '+'; m.set(k, r);
+    });
+    return m;
+  }
+  function settleMoved(page, before) {
+    const seen = new Map(), moved = new Map(), vh = innerHeight, newOnes = [];
+    page.querySelectorAll(KEYED).forEach(el => {
+      const r = el.getBoundingClientRect(); if (!r.height) return;
+      let k = keyOf(el); while (seen.has(k)) k += '+'; seen.set(k, 1);
+      const was = before.get(k);
+      if (!was) { if (r.bottom > 0 && r.top < vh) newOnes.push(el); return; }
+      if (el.closest('#msgs')) return;                                       // กล่องแชตเลื่อนเองไปข้อความล่าสุด
+      let dx = was.left - r.left, dy = was.top - r.top;
+      for (let p = el.parentElement; p && p !== page; p = p.parentElement) { const d = moved.get(p); if (d) { dx -= d[0]; dy -= d[1]; break; } }
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+      if (Math.max(was.bottom, r.bottom + dy) < 0 || Math.min(was.top, r.top) > vh) return;   // นอกจอทั้งก่อนและหลัง
+      moved.set(el, [dx, dy]); flip(el, dx, dy);
+    });
+    if (before.size) newOnes.slice(0, 12).forEach(fadeIn);
+  }
+  // ปุ่มที่เปลี่ยนข้อความในที่เดิม (เช่น "ลบ" → "ยืนยันลบ") แล้วดันของข้างๆ: ให้ของข้างๆ ไหลไป
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('button'); if (!b || off()) return;
+    const scope = b.closest('table') || b.closest('.acts,.qa-q,.modal-actions,.bc-f,.chips,.ask-acts,.row,.card-h,.toolbar,.top,.keybox');
+    if (!scope) return;
+    const els = [...(scope.tagName === 'TABLE' ? scope.querySelectorAll('td > *') : scope.children)].slice(0, 150);
+    const before = els.map(el => el.getBoundingClientRect());
+    requestAnimationFrame(() => els.forEach((el, i) => {
+      if (!el.isConnected) return;
+      const r = el.getBoundingClientRect(), dx = before[i].left - r.left, dy = before[i].top - r.top;
+      if (Math.abs(dx) >= 1 || Math.abs(dy) >= 1) flip(el, dx, dy);
+    }));
+  }, true);
+
+  // ---- ผู้ใช้ขอเปลี่ยนมุมมอง (ไม่ใช่การบันทึก/โหลดเบื้องหลัง) ----
+  const ASK = '[data-p],[data-go],[data-report],[data-itab],[data-btab],[data-fk],[data-bk],[data-igcat],[data-askabout],[data-acct="users"]';
+  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest(ASK); if (t && !t.classList.contains('on')) want = Date.now(); }, true);
+  document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#page .toolbar')) want = Date.now(); }, true);
+
+  const base = renderPage;
+  renderPage = function () {
+    const page0 = document.getElementById('page');
+    const view = S.page + '|' + S.brandId + '|' + S.btab + '|' + S.itab;
+    const fresh = want && Date.now() - want < 15000;
+    const before = page0 && !fresh && view === lastView && !off() ? snapshot(page0) : null;
+    const r = base.apply(this, arguments);
+    const page = document.getElementById('page');
+    glide(false);
+    if (page) {
+      if (page.querySelector(':scope > .loading')) { /* ยังโหลดอยู่ เก็บคำขอไว้ให้รอบที่มีข้อมูลจริง */ }
+      else if (fresh) { want = 0; if (!off()) play(page); }
+      else if (before) settleMoved(page, before);
+      if (!page.querySelector(':scope > .loading')) lastView = view;
+    }
+    return r;
+  };
+  // วาดใหม่จากงานเบื้องหลัง (คำแปลหัวข่าว) รอให้อนิเมชันเข้าหน้าจบก่อน จะได้ไม่ตัดกลางทาง
+  function later() {
+    clearTimeout(laterT);
+    const w = until - Date.now();
+    if (w > 0) laterT = setTimeout(() => renderPage(), w + 30); else renderPage();
+  }
+  return { later, glide };
+})();
 
 // ---------- start ----------
 window.__brStarted = true;
