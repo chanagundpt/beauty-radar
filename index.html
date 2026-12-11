@@ -609,7 +609,7 @@ function pRadar() {
   const brands = {};
   ev.filter(e => e.brand).forEach(e => { const k = e.brand.toLowerCase(); const g = brands[k] = brands[k] || { name: e.brand, n: 0, best: 'C', markets: {} }; g.n++; g.markets[e.market] = 1; if (e.level < g.best) g.best = e.level; });
   const brandList = Object.values(brands).sort((a, b) => b.n - a.n || a.best.localeCompare(b.best)).slice(0, 8);
-  const picks = d.brands.filter(b => { const p = profOf(b); return p && verdictOf(b) === 'priority' && (!S.f.market || b.market === S.f.market) && (!S.f.category || b.category === S.f.category); }).slice(0, 6);
+  const picks = d.brands.filter(b => { const p = profOf(b); return p && verdictOf(b) === 'priority' && (!S.f.market || b.market === S.f.market) && (!S.f.category || b.category === S.f.category || b.category === 'both'); }).slice(0, 6);
   const tnews = d.news.filter(n => n.subject.indexOf('TREND|') === 0 && (!S.f.market || n.subject === 'TREND|' + S.f.market));
   const last = d.auto && d.auto.lastRun;
   return `
@@ -982,7 +982,7 @@ function evForm(e) {
 function pBrands() {
   const d = S.data, f = S.bf, q = f.q.trim().toLowerCase(), isAdmin = S.user.role === 'admin';
   const vOf = verdictOf;
-  const list = d.brands.filter(b => (!f.market || b.market === f.market) && (!f.verdict || vOf(b) === f.verdict) && (!f.category || b.category === f.category)
+  const list = d.brands.filter(b => (!f.market || b.market === f.market) && (!f.verdict || vOf(b) === f.verdict) && (!f.category || b.category === f.category || b.category === 'both')
       && (!q || (b.name + ' ' + JSON.stringify(profOf(b) || '')).toLowerCase().includes(q)))
     .sort((a, b) => (VERDICT_ORDER[vOf(a)] ?? 9) - (VERDICT_ORDER[vOf(b)] ?? 9) || a.name.localeCompare(b.name));
   const nProf = d.brands.filter(b => profOf(b)).length;
