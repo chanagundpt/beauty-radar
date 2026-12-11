@@ -668,7 +668,7 @@ function translateVisible() {
     const b = d.brands.find(x => x.id === S.brandId); if (!b) return;
     const P = partnerScore(b);
     news = P.news.slice(0, 10);
-    vids = (d.videos || []).filter(x => x.subject === b.name).slice(0, 8);
+    vids = (d.videos || []).filter(x => sameName(x.subject, b.name)).slice(0, 8);
   }
   const ask = (kind, list, idOf) => {
     const ids = list.filter(x => idOf(x) && needTh(x.title, x.titleTh) && !TR_TRIED[kind + idOf(x)]).map(idOf);
@@ -689,7 +689,7 @@ function ytThaiBlock(d) {
   (d.videos || []).filter(v => v.market === 'TH').forEach(v => { const g = by[v.subject] = by[v.subject] || { name: v.subject, n: 0, views: 0, top: v }; g.n++; g.views += v.views; if (v.views > g.top.views) g.top = v; });
   const list = Object.values(by).sort((a, b) => b.views - a.views).slice(0, 8);
   if (!list.length) return `<div class="empty">ยังไม่มีวิดีโอรีวิวภาษาไทย ระบบค้นให้วันละครั้ง${S.user.role === 'admin' ? ' หรือกด "ดึงข้อมูลตอนนี้" ที่หน้าแหล่งข้อมูล' : ''}<\/div>`;
-  return `<div class="rows">${list.map(g => { const b = S.data.brands.find(x => x.name === g.name); return `<div class="row"><div style="min-width:0">${b ? `<button class="blink" data-report="${esc(b.id)}"><b>${esc(g.name)}<\/b><\/button>` : `<b>${esc(g.name)}<\/b>`}
+  return `<div class="rows">${list.map(g => { const b = S.data.brands.find(x => sameName(x.name, g.name)); return `<div class="row"><div style="min-width:0">${b ? `<button class="blink" data-report="${esc(b.id)}"><b>${esc(g.name)}<\/b><\/button>` : `<b>${esc(g.name)}<\/b>`}
     <div class="s">${g.n} คลิป · <span class="num">${fmtN(g.views)}<\/span> วิว · คลิปยอดนิยม: <a href="${safeUrl(g.top.url)}" target="_blank" rel="noopener">${esc(g.top.channel)}<\/a><\/div><\/div><\/div>`; }).join('')}<\/div>
     <p class="sub" style="font-size:12px;margin-top:8px">นับเฉพาะคลิปที่มีชื่อแบรนด์ในชื่อคลิป ค้นด้วยคำว่า "รีวิว" ในภูมิภาคไทย<\/p>`;
 }
@@ -1043,6 +1043,8 @@ function candCard(c) {
 }
 // ---------- รูปสินค้าฮีโร่ ----------
 // สรุปคลิปรีวิว YouTube 90 วันของแบรนด์ (ใช้ในการ์ด)
+// ชื่อแบรนด์ในคลิปเทียบแบบไม่สนตัวพิมพ์เล็ก/ใหญ่ ให้การ์ดและหน้ารายงานนับคลิปชุดเดียวกัน
+function sameName(a, b) { return String(a || '').toLowerCase() === String(b || '').toLowerCase(); }
 function ytLine(name) {
   if (!S.data.connectors.youtube) return '';
   const v = (S.data.videos || []).filter(x => x.subject.toLowerCase() === String(name).toLowerCase());
@@ -1283,9 +1285,9 @@ function pReport() {
   <\/div>
 
   <section class="card" style="margin-top:16px">
-    <div class="card-h"><h2>วิดีโอรีวิวบน YouTube (90 วัน)<\/h2><span class="hint">${(() => { const v = (S.data.videos || []).filter(x => x.subject === b.name), th = v.filter(x => x.market === 'TH'); return v.length ? `ไทย ${th.length} คลิป ${fmtN(th.reduce((s, x) => s + x.views, 0))} วิว · ต่างประเทศ ${v.length - th.length} คลิป` : ''; })()}<\/span><\/div>
+    <div class="card-h"><h2>วิดีโอรีวิวบน YouTube (90 วัน)<\/h2><span class="hint">${(() => { const v = (S.data.videos || []).filter(x => sameName(x.subject, b.name)), th = v.filter(x => x.market === 'TH'); return v.length ? `ไทย ${th.length} คลิป ${fmtN(th.reduce((s, x) => s + x.views, 0))} วิว · ต่างประเทศ ${v.length - th.length} คลิป` : ''; })()}<\/span><\/div>
     ${(() => {
-      const v = (S.data.videos || []).filter(x => x.subject === b.name).slice(0, 8);
+      const v = (S.data.videos || []).filter(x => sameName(x.subject, b.name)).slice(0, 8);
       if (!S.data.connectors.youtube) return '<div class="empty">ยังไม่ได้เปิด YouTube Data API (ดูขั้นตอนใน README)<\/div>';
       if (!v.length) return `<div class="empty">ยังไม่พบคลิปที่มีชื่อ "${esc(b.name)}" ในชื่อคลิป ช่วง 90 วันล่าสุด<\/div>`;
       return `<div class="rows">${v.map(x => `<div class="row"><div style="min-width:0">${newsTitle({ title: x.title, titleTh: x.titleTh, url: x.url })}
