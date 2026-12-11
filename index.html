@@ -501,6 +501,7 @@ function renderLogin(msg) {
 function signOut(expired) {
   if (S.token && !expired) call('logout', S.token).catch(() => {});
   S.token = null; S.user = null; S.data = null; S.users = null; store('br_token');
+  clearTimeout(S.qaTimer); S.chat = null; S.askDraft = ''; try { sessionStorage.removeItem('br_chat'); } catch (e) {} // คนถัดไปที่ใช้เครื่องนี้ไม่เห็นแชตของคนก่อน
   renderLogin(expired ? 'หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบใหม่' : '');
 }
 async function boot() {
@@ -902,10 +903,16 @@ function bindIngredients() {
   });
   // มีคำถามรอคำตอบ → เช็คคำตอบใหม่ทุก 1 นาทีขณะเปิดแท็บนี้
   clearTimeout(S.qaTimer);
-  if (qq && (S.data.qa || []).some(x => x.status === 'pending')) S.qaTimer = setTimeout(async () => {
-    if (S.page !== 'ingredients' || S.itab !== 'expert' || document.activeElement === document.getElementById('qaq')) return;
-    try { S.data.qa = await call('listQA', S.token); renderPage(); } catch (e) {}
-  }, 60000);
+  const poll = () => {
+    S.qaTimer = setTimeout(async () => {
+      if (!S.data || S.page !== 'ingredients' || S.itab !== 'expert') return;
+      // กำลังพิมพ์อยู่ หรือเช็คไม่สำเร็จ → รอรอบถัดไป (เดิมหยุดเช็คไปเลย คำตอบจึงไม่ขึ้นจนกว่าจะเปลี่ยนหน้า)
+      const a = document.activeElement;
+      if (a && (a.id === 'qaq' || a.id === 'qaSearch')) return poll();
+      try { S.data.qa = await call('listQA', S.token); renderPage(); } catch (e) { if (S.token) poll(); }
+    }, 60000);
+  };
+  if (qq && (S.data.qa || []).some(x => x.status === 'pending')) poll();
   if (S.asking) { const ab = $('#askBtn'); if (ab) ab.disabled = true; }
   const box = $('#msgs'); if (box) box.scrollTop = box.scrollHeight;
 }
